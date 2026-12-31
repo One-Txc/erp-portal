@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智小货ERP — 小商户多门店进销存系统</title>
+<meta name="description" content="智小货是给小商户用的多门店进销存系统：商品、客户、供应商、门店仓库集中管理，进货、销售、报价、调拨、盘点、损益全走单据，零售开单扫码即用，报表看清每一家店。">
+<style>
+/* ---------- Arco Design 色板与语义变量 ---------- */
+:root {
+  --red-1: 255,236,232;   --red-6: 245,63,63;
+  --orange-1: 255,247,232; --orange-6: 255,125,0;
+  --green-1: 232,255,234;  --green-6: 0,180,42;
+  --cyan-1: 232,255,251;   --cyan-6: 20,201,201;
+  --purple-1: 245,232,255; --purple-6: 114,46,209;
+  --arcoblue-1: 232,243,255; --arcoblue-2: 190,218,255;
+  --arcoblue-5: 64,128,255;  --arcoblue-6: 22,93,255;  --arcoblue-7: 14,66,210;
+  --gray-1: 247,248,250; --gray-2: 242,243,245; --gray-3: 229,230,235;
+  --gray-4: 201,205,212; --gray-5: 169,174,184; --gray-6: 134,144,156;
+  --gray-7: 78,89,105;   --gray-8: 39,46,59;    --gray-9: 29,33,41;
+
+  --primary-1: var(--arcoblue-1);
+  --primary-5: var(--arcoblue-5);
+  --primary-6: var(--arcoblue-6);
+  --primary-7: var(--arcoblue-7);
+
+  --color-bg-1: #f7f8fa;
+  --color-bg-2: #ffffff;
+  --color-text-1: rgb(var(--gray-9));
+  --color-text-2: rgb(var(--gray-7));
+  --color-text-3: rgb(var(--gray-6));
+  --color-border-1: rgb(var(--gray-2));
+  --color-border-2: rgb(var(--gray-3));
+  --color-fill-1: rgb(var(--gray-1));
+  --color-fill-2: rgb(var(--gray-2));
+  --color-fill-3: rgb(var(--gray-3));
+
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, .04);
+  --shadow-hover: 0 4px 10px rgba(0, 0, 0, .1);
+  --wrap: 1200px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--color-bg-1);
+  color: var(--color-text-1);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+a { color: inherit; text-decoration: none; }
+
+:focus-visible {
+  outline: 2px solid rgb(var(--primary-6));
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ---------- 按钮（Arco Button 风格） ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.btn-primary { background: rgb(var(--primary-6)); color: #fff; }
+.btn-primary:hover { background: rgb(var(--primary-5)); }
+.btn-primary:active { background: rgb(var(--primary-7)); }
+.btn-secondary {
+  background: #fff;
+  border-color: rgb(var(--gray-3));
+  color: var(--color-text-1);
+}
+.btn-secondary:hover { border-color: rgb(var(--primary-6)); color: rgb(var(--primary-6)); }
+.btn-lg { height: 40px; padding: 0 20px; font-size: 15px; }
+.btn-sm { height: 32px; padding: 0 14px; }
+
+/* ---------- 顶部导航 ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, .92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--color-border-2);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: 64px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  margin-right: auto;
+  min-width: 0;
+}
+.brand-logo {
+  width: 32px;
+  height: 32px;
+  color: rgb(var(--primary-6));
+  flex: none;
+}
+.brand-name {
+  margin-left: 8px;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--color-text-1);
+  white-space: nowrap;
+}
+.brand-sub {
+  margin-left: 10px;
+  padding-left: 10px;
+  border-left: 1px solid var(--color-border-2);
+  font-size: 13px;
+  color: var(--color-text-2);
+  white-space: nowrap;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 14px;
+  color: var(--color-text-2);
+}
+.nav > a { transition: color .15s ease; }
+.nav > a:hover { color: rgb(var(--primary-6)); }
+
+.nav-drop { position: relative; }
+.nav-drop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: color .15s ease;
+}
+.nav-drop-btn:hover { color: rgb(var(--primary-6)); }
+.nav-drop-btn::after {
+  content: "";
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid currentColor;
+  margin-top: 2px;
+  transition: transform .15s ease;
+}
+.nav-drop.open .nav-drop-btn::after { transform: rotate(180deg); }
+.nav-drop-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  min-width: 96px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid var(--color-border-2);
+  border-radius: 4px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .1);
+  display: none;
+}
+.nav-drop.open .nav-drop-menu { display: block; }
+.nav-drop-menu a {
+  display: block;
+  padding: 7px 12px;
+  border-radius: 3px;
+  font-size: 14px;
+  color: var(--color-text-1);
+  white-space: nowrap;
+  transition: background-color .15s ease, color .15s ease;
+}
+.nav-drop-menu a:hover { background: var(--color-fill-2); color: rgb(var(--primary-6)); }
+
+/* ---------- 首屏 ---------- */
+.hero {
+  background: linear-gradient(180deg, rgb(var(--arcoblue-1)) 0%, var(--color-bg-1) 70%);
+  border-bottom: 1px solid var(--color-border-1);
+}
+
+.hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  gap: 48px;
+  align-items: center;
+  padding-top: 68px;
+  padding-bottom: 84px;
+}
+
+.hero h1 {
+  font-size: clamp(30px, 3.6vw, 44px);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: .5px;
+  margin-bottom: 20px;
+}
+
+.hero-lead {
+  max-width: 34em;
+  font-size: 16px;
+  color: var(--color-text-2);
+  margin-bottom: 28px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.hero-note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 13px;
+  color: var(--color-text-3);
+  max-width: 34em;
+}
+.hero-note::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: rgb(var(--primary-6));
+}
+
+/* ---------- 演示：系统界面模拟（首页工作台） ---------- */
+.demo-stage {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.app-window {
+  display: flex;
+  width: 100%;
+  max-width: 580px;
+  background: #fff;
+  border: 1px solid var(--color-border-2);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 16px 48px rgba(22, 93, 255, .12), 0 4px 12px rgba(0, 0, 0, .06);
+  font-size: 10px;
+  line-height: 1.4;
+  text-align: left;
+  user-select: none;
+}
+
+/* 侧边栏 */
+.aw-sider {
+  flex: none;
+  width: 112px;
+  padding: 8px 8px 10px;
+  background: #fff;
+  border-right: 1px solid var(--color-border-2);
+}
+.aw-logo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-1);
+}
+.aw-logo svg { width: 15px; height: 15px; color: rgb(var(--primary-6)); flex: none; }
+
+.aw-group {
+  padding: 7px 6px 2px;
+  font-size: 8.5px;
+  color: var(--color-text-3);
+  letter-spacing: 1px;
+}
+.aw-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3.5px 6px;
+  border-radius: 10px;
+  font-size: 10px;
+  color: var(--color-text-2);
+  white-space: nowrap;
+}
+.aw-item .ico {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: .5;
+}
+.aw-item.active {
+  background: rgb(var(--primary-6));
+  color: #fff;
+  font-weight: 500;
+  box-shadow: 0 2px 6px rgba(22, 93, 255, .3);
+}
+.aw-item.active .ico { opacity: .9; background: #fff; }
+
+/* 主区域 */
+.aw-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.aw-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+  padding: 0 10px;
+  background: #fff;
+  border-bottom: 1px solid var(--color-border-1);
+  font-size: 10px;
+  color: var(--color-text-2);
+}
+.aw-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.aw-search {
+  display: inline-flex;
+  align-items: center;
+  width: 58px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--color-fill-2);
+  font-size: 8.5px;
+  color: var(--color-text-3);
+}
+.aw-bell {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-text-3);
+}
+.aw-bell::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(var(--red-6));
+  border: 1px solid #fff;
+}
+.aw-avatar {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-fill-3);
+  display: grid;
+  place-items: center;
+  color: var(--color-text-3);
+  font-size: 7px;
+}
+
+.aw-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: var(--color-bg-1);
+}
+
+.aw-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  background: #fff;
+  border-radius: 4px;
+}
+.aw-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 6px;
+  border: 1px solid var(--color-border-2);
+  border-radius: 3px;
+  font-size: 9px;
+  color: var(--color-text-2);
+}
+.aw-select::after {
+  content: "";
+  width: 0;
+  height: 0;
+  border-left: 3px solid transparent;
+  border-right: 3px solid transparent;
+  border-top: 4px solid var(--color-text-3);
+}
+.aw-today { font-size: 9px; color: var(--color-text-3); }
+
+.aw-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.aw-kpi {
+  padding: 6px 7px;
+  background: #fff;
+  border: 1px solid var(--color-fill-3);
+  border-radius: 4px;
+  min-width: 0;
+}
+.aw-kpi span {
+  display: block;
+  font-size: 8.5px;
+  color: var(--color-text-3);
+}
+.aw-kpi b {
+  display: block;
+  margin: 1px 0 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-text-1);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.aw-kpi i {
+  display: block;
+  font-style: normal;
+  font-size: 8px;
+  color: var(--color-text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.aw-kpi em { font-style: normal; color: rgb(var(--green-6)); }
+
+.aw-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  gap: 8px;
+}
+.aw-card {
+  padding: 8px;
+  background: #fff;
+  border-radius: 4px;
+  min-width: 0;
+}
+.aw-card-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--color-text-1);
+}
+.aw-card-title small { font-size: 8px; font-weight: 400; color: var(--color-text-3); }
+
+.aw-top-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--color-fill-2);
+  font-size: 9px;
+  color: var(--color-text-2);
+}
+.aw-top-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.aw-top-row .thumb {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--color-fill-3);
+  display: grid;
+  place-items: center;
+  font-size: 7px;
+  color: var(--color-text-3);
+}
+.aw-top-row span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aw-top-row b { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--color-text-1); }
+
+.aw-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.aw-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 5px;
+  border-radius: 3px;
+  background: var(--color-fill-2);
+  font-size: 8.5px;
+  color: var(--color-text-2);
+  white-space: nowrap;
+}
+.aw-link i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: rgb(var(--primary-6));
+  opacity: .75;
+}
+
+/* ---------- 分区通用 ---------- */
+.section { padding: 72px 0; }
+
+.section-head {
+  max-width: 46em;
+  margin-bottom: 36px;
+}
+.section-title {
+  font-size: clamp(22px, 2.6vw, 32px);
+  font-weight: 600;
+  line-height: 1.35;
+  margin-bottom: 10px;
+}
+.section-lead {
+  font-size: 15px;
+  color: var(--color-text-2);
+}
+
+/* ---------- 基础资料 ---------- */
+.base-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.base-card {
+  background: var(--color-bg-2);
+  border-radius: 4px;
+  padding: 20px;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+.base-card:hover {
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+}
+.base-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  margin-bottom: 14px;
+}
+.base-icon svg { width: 20px; height: 20px; }
+.base-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.base-card p { font-size: 13px; color: var(--color-text-2); line-height: 1.65; }
+
+.tone-blue   { background: rgb(var(--arcoblue-1)); color: rgb(var(--arcoblue-6)); }
+.tone-cyan   { background: rgb(var(--cyan-1));    color: rgb(var(--cyan-6)); }
+.tone-green  { background: rgb(var(--green-1));   color: rgb(var(--green-6)); }
+.tone-orange { background: rgb(var(--orange-1));  color: rgb(var(--orange-6)); }
+.tone-purple { background: rgb(var(--purple-1));  color: rgb(var(--purple-6)); }
+
+/* ---------- 单据：Arco Table 风格 ---------- */
+.table-card {
+  background: var(--color-bg-2);
+  border-radius: 4px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.order-table { width: 100%; border-collapse: collapse; }
+.order-table th {
+  text-align: left;
+  padding: 12px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-2);
+  background: var(--color-fill-2);
+  border-bottom: 1px solid var(--color-border-1);
+  white-space: nowrap;
+}
+.order-table th:last-child { text-align: center; }
+.order-table td {
+  padding: 16px 20px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--color-border-1);
+  vertical-align: middle;
+}
+.order-table tbody tr:last-child td { border-bottom: 0; }
+.order-table tbody tr { transition: background-color .15s ease; }
+.order-table tbody tr:hover { background: var(--color-fill-1); }
+
+.order-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.order-name .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(var(--primary-6));
+  flex: none;
+}
+.order-desc { color: var(--color-text-2); }
+.cell-center { text-align: center; }
+
+/* Arco Tag 风格 */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.tag-green  { background: rgb(var(--green-1));   color: rgb(var(--green-6)); }
+.tag-red    { background: rgb(var(--red-1));     color: rgb(var(--red-6)); }
+.tag-blue   { background: rgb(var(--arcoblue-1)); color: rgb(var(--arcoblue-6)); }
+.tag-cyan   { background: rgb(var(--cyan-1));    color: rgb(var(--cyan-6)); }
+.tag-orange { background: rgb(var(--orange-1));  color: rgb(var(--orange-6)); }
+.tag-gray   { background: var(--color-fill-2);   color: var(--color-text-2); }
+.tag .sign { font-weight: 600; }
+
+/* ---------- 零售开单：主色区块 ---------- */
+.pos-band {
+  background: linear-gradient(135deg, rgb(var(--arcoblue-6)) 0%, rgb(var(--arcoblue-7)) 100%);
+  color: #fff;
+  padding: 72px 0;
+}
+.pos-band .section-title { color: #fff; }
+.pos-band .section-lead { color: rgba(255, 255, 255, .8); }
+
+.pos-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  gap: 44px;
+  align-items: center;
+}
+
+.pos-points {
+  margin-top: 24px;
+  display: grid;
+  gap: 12px;
+}
+.pos-points li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 14px;
+  color: rgba(255, 255, 255, .92);
+}
+.pos-points li::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin-top: 9px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: .85;
+}
+
+/* ---------- 演示：零售开单三列收银台 ---------- */
+.pos-mock {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  background: var(--color-bg-1);
+  border-radius: 8px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .22);
+  color: var(--color-text-1);
+  font-size: 10px;
+  line-height: 1.4;
+  text-align: left;
+  user-select: none;
+}
+
+.pm-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #fff;
+  border: 1px solid var(--color-border-2);
+  border-radius: 4px;
+}
+.pm-goods { flex: 0 0 30%; padding: 8px; gap: 6px; }
+.pm-cart { flex: 1 1 44%; }
+.pm-settle { flex: 0 0 26%; padding: 8px; gap: 3px; }
+
+.pm-input {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--color-border-2);
+  border-radius: 3px;
+  background: #fff;
+  font-size: 9.5px;
+  color: var(--color-text-3);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.pm-input svg { width: 10px; height: 10px; flex: none; color: var(--color-text-3); }
+
+.pm-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.pm-cats span {
+  padding: 1px 7px;
+  border-radius: 2px;
+  background: var(--color-fill-2);
+  font-size: 9px;
+  color: var(--color-text-2);
+  white-space: nowrap;
+}
+.pm-cats span.on {
+  background: rgb(var(--primary-6));
+  color: #fff;
+}
+
+.pm-count { font-size: 8.5px; color: var(--color-text-3); }
+
+.pm-goods-list { display: flex; flex-direction: column; gap: 5px; }
+.pm-good {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  background: var(--color-fill-1);
+  border: 1px solid var(--color-border-2);
+  border-radius: 6px;
+}
+.pm-thumb {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  background: var(--color-fill-3);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-3);
+}
+.pm-thumb.sm { width: 18px; height: 18px; border-radius: 3px; font-size: 8px; }
+.pm-good > div { min-width: 0; display: flex; flex-direction: column; }
+.pm-good b {
+  font-size: 9.5px;
+  font-weight: 500;
+  color: var(--color-text-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pm-good small { font-size: 8.5px; color: var(--color-text-3); }
+.pm-good em {
+  margin-top: auto;
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: rgb(var(--primary-6));
+  font-variant-numeric: tabular-nums;
+}
+.pm-good em i { font-style: normal; font-weight: 400; font-size: 8.5px; color: var(--color-text-3); margin-left: 2px; }
+
+.pm-cart .pm-input { margin: 8px 8px 0; }
+.pm-cart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px 4px;
+}
+.pm-cart-head b { font-size: 10px; font-weight: 500; white-space: nowrap; }
+.pm-cart-head span { font-size: 8.5px; color: var(--color-text-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pm-cart-head em { font-style: normal; font-weight: 600; color: rgb(var(--primary-6)); }
+
+.pm-row {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) 54px 40px 42px;
+  gap: 4px;
+  align-items: center;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--color-border-2);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.pm-row:last-child { border-bottom: 0; }
+.pm-row-head { font-size: 8.5px; color: var(--color-text-3); padding-top: 0; }
+.pm-row-head span:nth-child(3), .pm-row-head span:nth-child(4), .pm-row-head span:nth-child(5) { text-align: center; }
+.pm-row > span:last-child { text-align: right; }
+.pm-row .idx { color: var(--color-text-3); text-align: center; font-size: 8.5px; }
+
+.pm-name { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.pm-name > div { min-width: 0; display: flex; flex-direction: column; }
+.pm-name b {
+  font-size: 9px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pm-name small { font-size: 8px; color: var(--color-text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.pm-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.pm-step i {
+  width: 13px;
+  height: 13px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border-2);
+  border-radius: 2px;
+  background: var(--color-fill-2);
+  font-style: normal;
+  font-size: 9px;
+  line-height: 1;
+  color: var(--color-text-2);
+}
+.pm-step span {
+  width: 16px;
+  text-align: center;
+  font-size: 9px;
+}
+.pm-price {
+  display: block;
+  width: 100%;
+  padding: 1px 2px;
+  border: 1px solid var(--color-border-2);
+  border-radius: 2px;
+  font-size: 9px;
+  text-align: center;
+  color: var(--color-text-1);
+  background: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.pm-field {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.pm-field label {
+  flex: none;
+  width: 26px;
+  font-size: 8.5px;
+  color: var(--color-text-2);
+}
+.pm-select {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 2px 4px;
+  border: 1px solid var(--color-border-2);
+  border-radius: 3px;
+  font-size: 9px;
+  color: var(--color-text-1);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.pm-select::after {
+  content: "";
+  flex: none;
+  width: 0;
+  height: 0;
+  margin-left: 3px;
+  border-left: 2.5px solid transparent;
+  border-right: 2.5px solid transparent;
+  border-top: 3.5px solid var(--color-text-3);
+}
+.pm-select.muted { color: var(--color-text-3); }
+.pm-select.disabled { background: var(--color-fill-2); color: var(--color-text-3); }
+.pm-select.disabled::after { display: none; }
+
+.pm-divider {
+  height: 1px;
+  margin: 4px 0;
+  border-top: 1px dashed var(--color-border-2);
+}
+.pm-sum {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 1px 0;
+  font-size: 9px;
+  color: var(--color-text-2);
+}
+.pm-sum b { font-size: 10.5px; color: var(--color-text-1); font-variant-numeric: tabular-nums; }
+
+.pm-recv {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 5px 0;
+  margin: 2px 0;
+  border-top: 1px dashed var(--color-border-2);
+  border-bottom: 1px dashed var(--color-border-2);
+}
+.pm-recv span { font-size: 9.5px; color: var(--color-text-2); }
+.pm-recv b {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: rgb(var(--primary-6));
+  font-variant-numeric: tabular-nums;
+}
+
+.pm-pay {
+  margin-top: 6px;
+  padding: 6px 0;
+  border-radius: 4px;
+  background: rgb(var(--primary-6));
+  color: #fff;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  text-indent: 3px;
+}
+
+/* ---------- 报表 ---------- */
+.report-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+
+.report-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+  margin-top: 24px;
+}
+.report-list li {
+  padding: 12px 0 12px 14px;
+  border-left: 2px solid var(--color-border-2);
+  margin-bottom: 4px;
+  transition: border-color .15s ease;
+}
+.report-list li:hover { border-left-color: rgb(var(--primary-6)); }
+.report-list li b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.report-list li span {
+  display: block;
+  font-size: 13px;
+  color: var(--color-text-2);
+  line-height: 1.6;
+}
+
+.ledger {
+  background: var(--color-bg-2);
+  border-radius: 4px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.ledger-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-border-1);
+}
+.ledger-head b { font-size: 15px; font-weight: 600; }
+.ledger-head span { font-size: 12px; color: var(--color-text-3); }
+
+.ledger-table { width: 100%; border-collapse: collapse; }
+.ledger-table th {
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-2);
+  background: var(--color-fill-2);
+  border-bottom: 1px solid var(--color-border-1);
+  white-space: nowrap;
+}
+.ledger-table th:first-child, .ledger-table td:first-child { padding-left: 20px; }
+.ledger-table th:last-child, .ledger-table td:last-child { padding-right: 20px; }
+.ledger-table td {
+  padding: 11px 12px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--color-border-1);
+  white-space: nowrap;
+}
+.ledger-table tr:last-child td { border-bottom: 0; }
+.ledger-table tbody tr:hover { background: var(--color-fill-1); }
+.ledger-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ledger-table .in { color: rgb(var(--green-6)); font-weight: 600; }
+.ledger-table .out { color: rgb(var(--red-6)); font-weight: 600; }
+.ledger-table .dash { color: var(--color-text-3); }
+
+/* ---------- 多门店 ---------- */
+.stores-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  gap: 56px;
+  align-items: center;
+}
+
+.feature-list {
+  margin-top: 24px;
+  display: grid;
+  gap: 20px;
+}
+.feature-list li {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 14px;
+}
+.feature-list .f-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+}
+.feature-list .f-icon svg { width: 20px; height: 20px; }
+.feature-list b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+.feature-list span { display: block; font-size: 13px; color: var(--color-text-2); line-height: 1.65; }
+
+.perm-panel {
+  background: var(--color-bg-2);
+  border-radius: 4px;
+  box-shadow: var(--shadow-card);
+  padding: 24px;
+}
+.perm-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--color-border-1);
+}
+.perm-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgb(var(--primary-6));
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  font-weight: 500;
+  flex: none;
+}
+.perm-head strong { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.perm-head small { display: block; font-size: 12px; color: var(--color-text-3); }
+
+.perm-label {
+  font-size: 12px;
+  color: var(--color-text-3);
+  margin-bottom: 8px;
+}
+.perm-codes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.perm-codes + .perm-label { margin-top: 16px; }
+.perm-note {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border-1);
+  font-size: 13px;
+  color: var(--color-text-2);
+}
+
+/* ---------- 结尾 CTA ---------- */
+.cta-band {
+  background: rgb(var(--arcoblue-1));
+  padding: 64px 0;
+}
+.cta-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+.cta-band h2 {
+  font-size: clamp(22px, 2.6vw, 32px);
+  font-weight: 600;
+  line-height: 1.35;
+  margin-bottom: 8px;
+}
+.cta-band p { font-size: 15px; color: var(--color-text-2); max-width: 32em; }
+.cta-action { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.cta-url { font-size: 12px; color: var(--color-text-3); }
+
+/* ---------- 页脚 ---------- */
+.site-footer {
+  background: var(--color-bg-2);
+  border-top: 1px solid var(--color-border-1);
+  padding: 24px 0;
+  font-size: 13px;
+  color: var(--color-text-3);
+}
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-1);
+}
+.footer-brand .brand-logo { width: 24px; height: 24px; }
+.footer-brand strong { font-size: 15px; font-weight: 500; }
+
+/* ---------- 入场动效 ---------- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hero-copy > * { animation: rise .5s cubic-bezier(.2, .7, .2, 1) both; }
+.hero-copy > *:nth-child(2) { animation-delay: .07s; }
+.hero-copy > *:nth-child(3) { animation-delay: .14s; }
+.hero-copy > *:nth-child(4) { animation-delay: .21s; }
+.demo-stage { animation: rise .6s cubic-bezier(.2, .7, .2, 1) .18s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero-copy > *, .demo-stage { animation: none; }
+  .btn, .base-card, .order-table tbody tr, .report-list li { transition: none; }
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1024px) {
+  .base-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-inner { gap: 32px; padding-top: 52px; padding-bottom: 68px; }
+  .pos-grid, .report-grid, .stores-grid { gap: 36px; }
+  .pos-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 900px) {
+  .nav { display: none; }
+  .hero-inner { grid-template-columns: 1fr; }
+  .report-grid, .stores-grid { grid-template-columns: 1fr; }
+  .report-grid .ledger { max-width: 640px; }
+}
+
+@media (max-width: 640px) {
+  .wrap { padding: 0 16px; }
+  .brand-sub { display: none; }
+  .section, .pos-band { padding: 48px 0; }
+  .base-grid { grid-template-columns: 1fr; }
+  .order-table thead { display: none; }
+  .order-table tr { display: block; padding: 14px 16px; border-bottom: 1px solid var(--color-border-1); }
+  .order-table tbody tr:last-child { border-bottom: 0; }
+  .order-table td { display: block; padding: 2px 0; border: 0; }
+  .order-table td.cell-center { text-align: left; padding-top: 8px; }
+  .order-table tbody tr:hover { background: transparent; }
+  .report-list { grid-template-columns: 1fr; }
+  .ledger-table th:nth-child(2), .ledger-table td:nth-child(2) { display: none; }
+  .ledger-table th, .ledger-table td { padding-left: 8px; padding-right: 8px; }
+  .ledger-table th:first-child, .ledger-table td:first-child { padding-left: 14px; }
+  .ledger-table th:last-child, .ledger-table td:last-child { padding-right: 14px; }
+  .cta-inner { flex-direction: column; align-items: flex-start; }
+  .hero-actions .btn { flex: 1 1 auto; }
+
+  .aw-sider { display: none; }
+  .aw-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .aw-row { grid-template-columns: 1fr; }
+
+  .pm-goods { display: none; }
+  .pm-cart { flex: 1.5 1 0; }
+  .pm-settle { flex: 1 1 0; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="智小货ERP 首页">
+      <svg class="brand-logo" viewBox="0 0 512 512" aria-hidden="true">
+        <path fill="currentColor" d="M29.4 392.5a26 26 0 0 1-2.3-24.7c14.2-35.5 28.5-71 42.5-106.4 20.7-52.6 41.4-105.2 61.9-157.8 3.7-9.5 6.5-19.2 9.8-28.8A21.6 21.6 0 0 1 163.5 59H352c9.1.1 16.9 5.7 20 14l81.6 211.5c10.8 28 22.1 55.6 33.3 83.3 7 17-4.8 36-23 36-38.5.4-77 .2-115.5.2-.3 0-.6-.2-1.4-.5 0-3.6-.2-7.4 0-11.2.6-8.6-3-15.5-9.1-21-3.4-3.2-7.2-6-11-8.7a31.3 31.3 0 0 1-14-27.8c0-19.8-.3-39.6 0-59.5 1-53.8-20.2-98.8-54.6-138.7-.3-.4-.8-.6-1.6-1.3-3.7 4.5-7.5 8.9-11 13.5a204 204 0 0 0-42.1 92c-1.6 9.8-2.2 19.9-2.4 29.8-.4 20.5-.4 41 0 61.5.2 13.6-4.2 24.3-15.9 31.9-7.5 5-14.6 10.5-17.3 19.8-.5 1.7-1 3.5-1 5.3V404H52.8c-9.7 0-17.5-3.3-23.4-11.5z"/>
+        <path fill="currentColor" d="M266.6 273.2c15.7 5.7 24.5 17.6 24.4 32.7a33.4 33.4 0 1 1-26.8-33.1l2.4.4z"/>
+        <path fill="currentColor" d="M254.7 440.6c-4.3-1.7-5.8-4.7-5.7-8.8v-33.5c0-5.7 3.3-9.4 8.1-9.3 4.9 0 7.9 3.7 7.9 9.6v33c0 6.7-3 9.4-10.3 9zM215 429v-16c0-5.4 3.2-9 7.9-9s8 3.4 8 8.8c.2 11.5.2 23 0 34.4 0 5.4-3.3 8.9-8 8.8-4.7 0-7.8-3.6-7.9-9v-18zM295.8 455c-7.2 2-11.7-1-11.8-7.9v-34.5c0-5 3.3-8.5 7.8-8.6 4.7-.1 8.1 3.4 8.2 8.8 0 11.4.2 23-.2 34.4 0 2.6-2.4 5.1-4 7.8z"/>
+      </svg>
+      <span class="brand-name">智小货ERP</span>
+      <span class="brand-sub">小商户多门店进销存系统</span>
+    </a>
+    <nav class="nav" aria-label="页面导航">
+      <a href="#base">基础资料</a>
+      <a href="#orders">单据</a>
+      <a href="#pos">零售开单</a>
+      <a href="#report">报表</a>
+      <a href="#stores">多门店</a>
+      <div class="nav-drop">
+        <button type="button" class="nav-drop-btn" aria-haspopup="true" aria-expanded="false">代码</button>
+        <div class="nav-drop-menu">
+          <a href="https://gitee.com/One-Txc/open-erp-frontend-arco" target="_blank" rel="noopener">前端</a>
+          <a href="https://gitee.com/One-Txc/open-erp-backend-service" target="_blank" rel="noopener">后端</a>
+        </div>
+      </div>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="http://erp.xctang.top/erp/" target="_blank" rel="noopener">在线体验</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- 首屏 -->
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <h1>进货、卖货、盘货，<br>一家店到多门店都管得住</h1>
+        <p class="hero-lead">
+          智小货是给小商户用的多门店进销存系统。商品、客户、供应商和门店仓库在一处维护，
+          进货、销售、调拨、盘点全部走单据留痕，每一笔库存和账款都查得到来龙去脉。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="http://erp.xctang.top/erp/" target="_blank" rel="noopener">在线体验</a>
+          <a class="btn btn-secondary btn-lg" href="#base">看看能做什么</a>
+        </div>
+        <p class="hero-note">店主、店员各用各的账号，权限按功能分配；数据按门店分开，互不串账。</p>
+      </div>
+
+      <!-- 系统首页工作台界面模拟 -->
+      <div class="demo-stage">
+        <div class="app-window" aria-hidden="true">
+          <aside class="aw-sider">
+            <div class="aw-logo">
+              <svg viewBox="0 0 512 512">
+                <path fill="currentColor" d="M29.4 392.5a26 26 0 0 1-2.3-24.7c14.2-35.5 28.5-71 42.5-106.4 20.7-52.6 41.4-105.2 61.9-157.8 3.7-9.5 6.5-19.2 9.8-28.8A21.6 21.6 0 0 1 163.5 59H352c9.1.1 16.9 5.7 20 14l81.6 211.5c10.8 28 22.1 55.6 33.3 83.3 7 17-4.8 36-23 36-38.5.4-77 .2-115.5.2-.3 0-.6-.2-1.4-.5 0-3.6-.2-7.4 0-11.2.6-8.6-3-15.5-9.1-21-3.4-3.2-7.2-6-11-8.7a31.3 31.3 0 0 1-14-27.8c0-19.8-.3-39.6 0-59.5 1-53.8-20.2-98.8-54.6-138.7-.3-.4-.8-.6-1.6-1.3-3.7 4.5-7.5 8.9-11 13.5a204 204 0 0 0-42.1 92c-1.6 9.8-2.2 19.9-2.4 29.8-.4 20.5-.4 41 0 61.5.2 13.6-4.2 24.3-15.9 31.9-7.5 5-14.6 10.5-17.3 19.8-.5 1.7-1 3.5-1 5.3V404H52.8c-9.7 0-17.5-3.3-23.4-11.5z"/>
+                <path fill="currentColor" d="M266.6 273.2c15.7 5.7 24.5 17.6 24.4 32.7a33.4 33.4 0 1 1-26.8-33.1l2.4.4z"/>
+                <path fill="currentColor" d="M254.7 440.6c-4.3-1.7-5.8-4.7-5.7-8.8v-33.5c0-5.7 3.3-9.4 8.1-9.3 4.9 0 7.9 3.7 7.9 9.6v33c0 6.7-3 9.4-10.3 9zM215 429v-16c0-5.4 3.2-9 7.9-9s8 3.4 8 8.8c.2 11.5.2 23 0 34.4 0 5.4-3.3 8.9-8 8.8-4.7 0-7.8-3.6-7.9-9v-18zM295.8 455c-7.2 2-11.7-1-11.8-7.9v-34.5c0-5 3.3-8.5 7.8-8.6 4.7-.1 8.1 3.4 8.2 8.8 0 11.4.2 23-.2 34.4 0 2.6-2.4 5.1-4 7.8z"/>
+              </svg>
+              <span>智小货</span>
+            </div>
+            <div class="aw-item active"><i class="ico"></i>首页</div>
+            <div class="aw-item"><i class="ico"></i>零售开单</div>
+            <div class="aw-item"><i class="ico"></i>销售报表</div>
+            <div class="aw-group">单据</div>
+            <div class="aw-item"><i class="ico"></i>进货单</div>
+            <div class="aw-item"><i class="ico"></i>销售单</div>
+            <div class="aw-item"><i class="ico"></i>调拨单</div>
+            <div class="aw-item"><i class="ico"></i>盘点单</div>
+            <div class="aw-group">商品与库存</div>
+            <div class="aw-item"><i class="ico"></i>商品</div>
+            <div class="aw-item"><i class="ico"></i>多店库存</div>
+            <div class="aw-item"><i class="ico"></i>库存流水</div>
+            <div class="aw-group">往来</div>
+            <div class="aw-item"><i class="ico"></i>客户</div>
+            <div class="aw-item"><i class="ico"></i>供应商</div>
+            <div class="aw-group">设置</div>
+            <div class="aw-item"><i class="ico"></i>门店仓库</div>
+            <div class="aw-item"><i class="ico"></i>员工</div>
+          </aside>
+
+          <div class="aw-main">
+            <div class="aw-navbar">
+              <span>首页</span>
+              <span class="aw-nav-right">
+                <span class="aw-search">搜索</span>
+                <i class="aw-bell"></i>
+                <span class="aw-avatar">王</span>
+              </span>
+            </div>
+            <div class="aw-content">
+              <div class="aw-toolbar">
+                <span class="aw-select">全部门店/仓库</span>
+                <span class="aw-today">今天是 2026-12-31 星期四</span>
+              </div>
+              <div class="aw-kpis">
+                <div class="aw-kpi">
+                  <span>今日销售额</span>
+                  <b>3,286.50</b>
+                  <i>昨日 2,940.00 <em>+11.8%</em></i>
+                </div>
+                <div class="aw-kpi">
+                  <span>今日毛利</span>
+                  <b>892.40</b>
+                  <i>毛利率 27.2%</i>
+                </div>
+                <div class="aw-kpi">
+                  <span>今日单数</span>
+                  <b>46</b>
+                  <i>本月 1,208 单</i>
+                </div>
+                <div class="aw-kpi">
+                  <span>今日收款</span>
+                  <b>3,102.00</b>
+                  <i>支出 1,260.00</i>
+                </div>
+              </div>
+              <div class="aw-row">
+                <div class="aw-card">
+                  <div class="aw-card-title">热销商品<small>近30天 · 按销售额</small></div>
+                  <div class="aw-top-row"><span class="thumb">农</span><span>农夫山泉 550ml</span><b>1,280.00</b></div>
+                  <div class="aw-top-row"><span class="thumb">金</span><span>金龙鱼食用油 5L</span><b>1,045.50</b></div>
+                  <div class="aw-top-row"><span class="thumb">可</span><span>可口可乐 330ml</span><b>892.00</b></div>
+                </div>
+                <div class="aw-card">
+                  <div class="aw-card-title">快捷入口</div>
+                  <div class="aw-links">
+                    <div class="aw-link"><i></i>零售开单</div>
+                    <div class="aw-link"><i></i>销售开单</div>
+                    <div class="aw-link"><i></i>进货开单</div>
+                    <div class="aw-link"><i></i>商品管理</div>
+                    <div class="aw-link"><i></i>库存查询</div>
+                    <div class="aw-link"><i></i>调拨</div>
+                    <div class="aw-link"><i></i>盘点</div>
+                    <div class="aw-link"><i></i>损益</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 基础资料 -->
+  <section id="base" class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="section-title">店里的底账，先建清楚</h2>
+        <p class="section-lead">商品、客户、供应商、门店和员工，开单前先把这些信息维护好，后面的单据和报表才有准数。</p>
+      </div>
+      <div class="base-grid">
+        <article class="base-card">
+          <span class="base-icon tone-blue" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/>
+            </svg>
+          </span>
+          <h3>商品</h3>
+          <p>名称、规格、单位、条码、售价和进价，一物一档。</p>
+        </article>
+        <article class="base-card">
+          <span class="base-icon tone-cyan" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+          </span>
+          <h3>分类</h3>
+          <p>给商品分门别类，找货、查库存都更快。</p>
+        </article>
+        <article class="base-card">
+          <span class="base-icon tone-green" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>
+            </svg>
+          </span>
+          <h3>客户</h3>
+          <p>记下客户信息和联系方式，应收款有据可查。</p>
+        </article>
+        <article class="base-card">
+          <span class="base-icon tone-orange" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 6h11v10H2z"/><path d="M13 9h4l4 4v3h-8"/><circle cx="6.5" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>
+            </svg>
+          </span>
+          <h3>供应商</h3>
+          <p>记下供应商信息，应付款往来清清楚楚。</p>
+        </article>
+        <article class="base-card">
+          <span class="base-icon tone-purple" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 10l8-6 8 6v10H4V10z"/><path d="M9 20v-6h6v6"/>
+            </svg>
+          </span>
+          <h3>门店仓库</h3>
+          <p>每家店对应自己的仓库，库存分开计算。</p>
+        </article>
+        <article class="base-card">
+          <span class="base-icon tone-blue" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="8" r="3.5"/><path d="M2 20c.7-3.5 3.4-5.5 7-5.5s6.3 2 7 5.5"/>
+              <circle cx="17" cy="9" r="3"/><path d="M17 14.5c2.5 0 4.4 1.4 5 3.5"/>
+            </svg>
+          </span>
+          <h3>员工</h3>
+          <p>给员工开账号、分权限，各管各的事。</p>
+        </article>
+        <article class="base-card">
+          <span class="base-icon tone-cyan" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>
+            </svg>
+          </span>
+          <h3>店铺设置</h3>
+          <p>店铺名称、联系方式等经营相关的基础设置。</p>
+        </article>
+        <article class="base-card">
+          <span class="base-icon tone-green" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <h3>结算账户</h3>
+          <p>现金、微信、支付宝等收款账户统一管理。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 单据 -->
+  <section id="orders" class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="section-title">每一张单，都有来有去</h2>
+        <p class="section-lead">库存只跟着单据走，没有直接改数的口子。进什么、卖什么、调到哪家店、盘出多少差异，一张单记得明明白白；进货和销售还能按商品逐条查明细。</p>
+      </div>
+
+      <div class="table-card">
+        <table class="order-table">
+          <thead>
+            <tr>
+              <th>单据</th>
+              <th>用来做什么</th>
+              <th>对库存的影响</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="order-name"><i class="dot" aria-hidden="true"></i>报价单</span></td>
+              <td class="order-desc">给客户的商品报价，先谈好价格再下单。</td>
+              <td class="cell-center"><span class="tag tag-gray"><span class="sign">=</span>不动库存</span></td>
+            </tr>
+            <tr>
+              <td><span class="order-name"><i class="dot" aria-hidden="true"></i>进货单</span></td>
+              <td class="order-desc">向供应商采购入库，记录进价和数量。</td>
+              <td class="cell-center"><span class="tag tag-green"><span class="sign">+</span>库存增加</span></td>
+            </tr>
+            <tr>
+              <td><span class="order-name"><i class="dot" aria-hidden="true"></i>销售单</span></td>
+              <td class="order-desc">批发或零售出库，记录售价和客户。</td>
+              <td class="cell-center"><span class="tag tag-red"><span class="sign">−</span>库存减少</span></td>
+            </tr>
+            <tr>
+              <td><span class="order-name"><i class="dot" aria-hidden="true"></i>调拨单</span></td>
+              <td class="order-desc">门店之间调货，调出店减、调入店增。</td>
+              <td class="cell-center"><span class="tag tag-blue"><span class="sign">⇄</span>店间转移</span></td>
+            </tr>
+            <tr>
+              <td><span class="order-name"><i class="dot" aria-hidden="true"></i>盘点单</span></td>
+              <td class="order-desc">实地清点库存，记录账面数与实盘数的差异。</td>
+              <td class="cell-center"><span class="tag tag-cyan"><span class="sign">✓</span>校正差异</span></td>
+            </tr>
+            <tr>
+              <td><span class="order-name"><i class="dot" aria-hidden="true"></i>损益单</span></td>
+              <td class="order-desc">商品报损或报溢，修正库存数量。</td>
+              <td class="cell-center"><span class="tag tag-orange"><span class="sign">±</span>报损报溢</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 零售开单 -->
+  <section id="pos" class="pos-band">
+    <div class="wrap pos-grid">
+      <div>
+        <h2 class="section-title">收银台前，扫码就能开单</h2>
+        <p class="section-lead">零售开单是给收银员用的快速开单页面。扫码枪扫一下，或者输入名称、条码搜一下，商品就进了购物车；选好客户或按散客结账，开完单自动生成销售单、扣减库存。</p>
+        <ul class="pos-points">
+          <li>左侧选商品，中间改数量单价，右侧收款，一屏完成</li>
+          <li>扫码录入商品，也可以搜索或点商品卡片添加</li>
+          <li>支持折扣、抹零，结算账户和门店自动记住上次选择</li>
+          <li>开单即出库，各门店库存实时同步</li>
+        </ul>
+      </div>
+
+      <!-- 零售开单三列收银台界面模拟 -->
+      <div class="pos-mock" aria-hidden="true">
+        <div class="pm-col pm-goods">
+          <div class="pm-input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            扫码 / 搜索商品
+          </div>
+          <div class="pm-cats">
+            <span class="on">全部</span><span>饮料</span><span>零食</span><span>粮油</span><span>日用</span>
+          </div>
+          <div class="pm-count">全部 · 共 128 个商品</div>
+          <div class="pm-goods-list">
+            <div class="pm-good">
+              <span class="pm-thumb">农</span>
+              <div><b>农夫山泉 饮用天然水</b><small>550ml</small><em>¥2.00<i>瓶</i></em></div>
+            </div>
+            <div class="pm-good">
+              <span class="pm-thumb">清</span>
+              <div><b>清风抽纸 3层</b><small>130抽</small><em>¥9.90<i>包</i></em></div>
+            </div>
+            <div class="pm-good">
+              <span class="pm-thumb">可</span>
+              <div><b>可口可乐 330ml</b><small>罐装</small><em>¥3.50<i>罐</i></em></div>
+            </div>
+            <div class="pm-good">
+              <span class="pm-thumb">金</span>
+              <div><b>金龙鱼食用油</b><small>5L</small><em>¥49.90<i>桶</i></em></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pm-col pm-cart">
+          <div class="pm-input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h3M20 7V4h-3M4 17v3h3M20 17v3h-3M4 12h16"/></svg>
+            扫码录入
+          </div>
+          <div class="pm-cart-head">
+            <b>已选商品</b>
+            <span>4 种 · 共 <em>7</em> 件 · 合计 <em>¥74.30</em></span>
+          </div>
+          <div class="pm-row pm-row-head">
+            <span>#</span><span>商品</span><span>数量</span><span>单价</span><span>小计</span>
+          </div>
+          <div class="pm-row">
+            <span class="idx">1</span>
+            <div class="pm-name"><span class="pm-thumb sm">农</span><div><b>农夫山泉 550ml</b><small>550ml · 瓶</small></div></div>
+            <div class="pm-step"><i>−</i><span>2</span><i>+</i></div>
+            <span class="pm-price">2.00</span>
+            <span>4.00</span>
+          </div>
+          <div class="pm-row">
+            <span class="idx">2</span>
+            <div class="pm-name"><span class="pm-thumb sm">清</span><div><b>清风抽纸 3层</b><small>130抽 · 包</small></div></div>
+            <div class="pm-step"><i>−</i><span>1</span><i>+</i></div>
+            <span class="pm-price">9.90</span>
+            <span>9.90</span>
+          </div>
+          <div class="pm-row">
+            <span class="idx">3</span>
+            <div class="pm-name"><span class="pm-thumb sm">可</span><div><b>可口可乐 330ml</b><small>罐装 · 罐</small></div></div>
+            <div class="pm-step"><i>−</i><span>3</span><i>+</i></div>
+            <span class="pm-price">3.50</span>
+            <span>10.50</span>
+          </div>
+          <div class="pm-row">
+            <span class="idx">4</span>
+            <div class="pm-name"><span class="pm-thumb sm">金</span><div><b>金龙鱼食用油 5L</b><small>5L · 桶</small></div></div>
+            <div class="pm-step"><i>−</i><span>1</span><i>+</i></div>
+            <span class="pm-price">49.90</span>
+            <span>49.90</span>
+          </div>
+        </div>
+
+        <div class="pm-col pm-settle">
+          <div class="pm-field"><label>门店</label><div class="pm-select">城南店</div></div>
+          <div class="pm-field"><label>客户</label><div class="pm-select muted">散客（不选客户）</div></div>
+          <div class="pm-field"><label>日期</label><div class="pm-select">2026-12-31</div></div>
+          <div class="pm-field"><label>营业员</label><div class="pm-select disabled">王姐</div></div>
+          <div class="pm-divider"></div>
+          <div class="pm-field"><label>折扣</label><div class="pm-select">100 %</div></div>
+          <div class="pm-sum"><span>折后金额</span><b>¥74.30</b></div>
+          <div class="pm-field"><label>抹零</label><div class="pm-select">¥ 0.00</div></div>
+          <div class="pm-recv"><span>应收</span><b>¥74.30</b></div>
+          <div class="pm-field"><label>账户</label><div class="pm-select">微信收款</div></div>
+          <div class="pm-pay">收款</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 报表 -->
+  <section id="report" class="section">
+    <div class="wrap report-grid">
+      <div>
+        <h2 class="section-title">账不用手工对，数字自己说话</h2>
+        <p class="section-lead">开过的单、动过的货、收付过的款，都会汇到报表里。每天打开首页，先看今天卖了多少、哪家店该补货了。</p>
+        <ul class="report-list">
+          <li><b>首页工作台</b><span>今日销售、订单和库存概况，打开就能看</span></li>
+          <li><b>销售报表</b><span>按日期、门店、商品查看销售汇总与明细</span></li>
+          <li><b>多店库存</b><span>同一商品在各门店的库存并排对比</span></li>
+          <li><b>库存查询</b><span>按商品、门店、分类查当前库存</span></li>
+          <li><b>库存流水</b><span>每一次出入库都有记录可查</span></li>
+          <li><b>应收款流水</b><span>客户欠款和回款，一笔一笔清楚</span></li>
+          <li><b>应付款流水</b><span>欠供应商的货款和付款记录</span></li>
+          <li><b>结算账户流水</b><span>现金、微信、支付宝等账户的收支明细</span></li>
+        </ul>
+      </div>
+
+      <div class="ledger">
+        <div class="ledger-head">
+          <b>结算账户流水</b>
+          <span>2026 年 12 月</span>
+        </div>
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>日期</th>
+              <th>摘要</th>
+              <th style="text-align:right">收入</th>
+              <th style="text-align:right">支出</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>12-31</td>
+              <td>零售开单 · 城南店</td>
+              <td class="num in">74.30</td>
+              <td class="num dash">—</td>
+            </tr>
+            <tr>
+              <td>12-31</td>
+              <td>付供应商货款</td>
+              <td class="num dash">—</td>
+              <td class="num out">1,260.00</td>
+            </tr>
+            <tr>
+              <td>12-30</td>
+              <td>零售开单 · 城南店</td>
+              <td class="num in">316.40</td>
+              <td class="num dash">—</td>
+            </tr>
+            <tr>
+              <td>12-30</td>
+              <td>零售开单 · 城北店</td>
+              <td class="num in">248.00</td>
+              <td class="num dash">—</td>
+            </tr>
+            <tr>
+              <td>12-29</td>
+              <td>门店费用 · 房租</td>
+              <td class="num dash">—</td>
+              <td class="num out">3,500.00</td>
+            </tr>
+            <tr>
+              <td>12-29</td>
+              <td>零售开单 · 城南店</td>
+              <td class="num in">196.50</td>
+              <td class="num dash">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 多门店 -->
+  <section id="stores" class="section">
+    <div class="wrap stores-grid">
+      <div>
+        <h2 class="section-title">开第二家店，不用再买一套软件</h2>
+        <p class="section-lead">智小货从第一天就按多门店设计。每家店有自己的仓库和库存，调货走调拨单；不同门店的员工用各自的账号登录，只能看到和操作被授权的功能。</p>
+        <ul class="feature-list">
+          <li>
+            <span class="f-icon tone-blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 10l8-6 8 6v10H4V10z"/><path d="M9 20v-6h6v6"/>
+              </svg>
+            </span>
+            <div>
+              <b>门店与仓库</b>
+              <span>一店一仓，库存分开计算，跨店调拨有单可查。</span>
+            </div>
+          </li>
+          <li>
+            <span class="f-icon tone-cyan" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="8" r="3.5"/><path d="M2 20c.7-3.5 3.4-5.5 7-5.5s6.3 2 7 5.5"/>
+                <circle cx="17" cy="9" r="3"/><path d="M17 14.5c2.5 0 4.4 1.4 5 3.5"/>
+              </svg>
+            </span>
+            <div>
+              <b>店主与店员</b>
+              <span>店主看全店数据；店员按权限开放功能，比如只给收银开放零售开单和商品查看。</span>
+            </div>
+          </li>
+          <li>
+            <span class="f-icon tone-green" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/>
+              </svg>
+            </span>
+            <div>
+              <b>商户相互独立</b>
+              <span>每家商户的账目和资料各自隔离，互不可见。</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="perm-panel">
+        <div class="perm-head">
+          <span class="perm-avatar" aria-hidden="true">王</span>
+          <div>
+            <strong>王姐</strong>
+            <small>城南店 · 店员</small>
+          </div>
+        </div>
+        <div class="perm-label">已开通的功能</div>
+        <div class="perm-codes">
+          <span class="tag tag-blue">商品查看</span>
+          <span class="tag tag-blue">库存查看</span>
+          <span class="tag tag-blue">销售开单</span>
+          <span class="tag tag-blue">客户查看</span>
+        </div>
+        <div class="perm-label">未开通的功能</div>
+        <div class="perm-codes">
+          <span class="tag tag-gray">供应商查看</span>
+          <span class="tag tag-gray">门店仓库</span>
+          <span class="tag tag-gray">员工管理</span>
+          <span class="tag tag-gray">店铺设置</span>
+        </div>
+        <p class="perm-note">每个功能单独开关，店主在员工管理里按需开通；店主账号默认拥有全部功能。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 结尾 CTA -->
+  <section class="cta-band">
+    <div class="wrap cta-inner">
+      <div>
+        <h2>把店里的货、账、人，都交给智小货</h2>
+        <p>浏览器打开就能用。从今天开始，进货、开单、盘货都走系统。</p>
+      </div>
+      <div class="cta-action">
+        <a class="btn btn-primary btn-lg" href="http://erp.xctang.top/erp/" target="_blank" rel="noopener">在线体验</a>
+        <span class="cta-url">http://erp.xctang.top/erp/</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <svg class="brand-logo" viewBox="0 0 512 512" aria-hidden="true">
+        <path fill="currentColor" d="M29.4 392.5a26 26 0 0 1-2.3-24.7c14.2-35.5 28.5-71 42.5-106.4 20.7-52.6 41.4-105.2 61.9-157.8 3.7-9.5 6.5-19.2 9.8-28.8A21.6 21.6 0 0 1 163.5 59H352c9.1.1 16.9 5.7 20 14l81.6 211.5c10.8 28 22.1 55.6 33.3 83.3 7 17-4.8 36-23 36-38.5.4-77 .2-115.5.2-.3 0-.6-.2-1.4-.5 0-3.6-.2-7.4 0-11.2.6-8.6-3-15.5-9.1-21-3.4-3.2-7.2-6-11-8.7a31.3 31.3 0 0 1-14-27.8c0-19.8-.3-39.6 0-59.5 1-53.8-20.2-98.8-54.6-138.7-.3-.4-.8-.6-1.6-1.3-3.7 4.5-7.5 8.9-11 13.5a204 204 0 0 0-42.1 92c-1.6 9.8-2.2 19.9-2.4 29.8-.4 20.5-.4 41 0 61.5.2 13.6-4.2 24.3-15.9 31.9-7.5 5-14.6 10.5-17.3 19.8-.5 1.7-1 3.5-1 5.3V404H52.8c-9.7 0-17.5-3.3-23.4-11.5z"/>
+        <path fill="currentColor" d="M266.6 273.2c15.7 5.7 24.5 17.6 24.4 32.7a33.4 33.4 0 1 1-26.8-33.1l2.4.4z"/>
+        <path fill="currentColor" d="M254.7 440.6c-4.3-1.7-5.8-4.7-5.7-8.8v-33.5c0-5.7 3.3-9.4 8.1-9.3 4.9 0 7.9 3.7 7.9 9.6v33c0 6.7-3 9.4-10.3 9zM215 429v-16c0-5.4 3.2-9 7.9-9s8 3.4 8 8.8c.2 11.5.2 23 0 34.4 0 5.4-3.3 8.9-8 8.8-4.7 0-7.8-3.6-7.9-9v-18zM295.8 455c-7.2 2-11.7-1-11.8-7.9v-34.5c0-5 3.3-8.5 7.8-8.6 4.7-.1 8.1 3.4 8.2 8.8 0 11.4.2 23-.2 34.4 0 2.6-2.4 5.1-4 7.8z"/>
+      </svg>
+      <strong>智小货ERP</strong>
+    </div>
+    <span>小商户多门店进销存系统 · © 2026 智小货</span>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var drop = document.querySelector('.nav-drop');
+    if (!drop) return;
+    var btn = drop.querySelector('.nav-drop-btn');
+    function close() {
+      drop.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = drop.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('click', function (e) {
+      if (!drop.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') close();
+    });
+    drop.querySelectorAll('.nav-drop-menu a').forEach(function (a) {
+      a.addEventListener('click', close);
+    });
+  })();
+</script>
+
+</body>
+</html>
